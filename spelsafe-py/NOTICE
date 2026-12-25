@@ -1,0 +1,10 @@
+spelsafe-py
+Copyright (c) 2024-present Texxeract
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The compiled module contains `spelsafe-redact`. Its src/lib.rs is derived from
+xai-grok-secrets/src/sanitizer.rs, Copyright 2023-2026 SpaceXAI, licensed
+under the Apache License, Version 2.0, and was modified by Texxeract. The
+changes are listed in crates/spelsafe-redact/NOTICE in the spelsafe repository.
+Texxeract does not claim authorship of the original work.

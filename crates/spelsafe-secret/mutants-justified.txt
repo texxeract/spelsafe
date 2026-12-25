@@ -1,0 +1,8 @@
+# cargo-mutants survivors that are justified in MUTANTS.md, one per line, written as
+# `path: description` (line:column stripped) exactly as `missed.txt` prints them.
+# scripts/mutants.sh fails on a survivor missing from this file AND on an entry here
+# that no longer survives. Blank lines and `#` comments are ignored.
+#
+# Empty on purpose: every cargo-mutants mutant for spelsafe-secret and spelsafe-secret-sys is
+# either caught or unviable (does not compile). The two justified survivors are
+# hand-picked mutants and are recorded in scripts/mutants.sh with its `survive` marker.

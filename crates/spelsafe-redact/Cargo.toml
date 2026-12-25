@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-redact"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+# Derived from Apache-2.0-only upstream (xai-grok-secrets); see NOTICE.
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "The single secret scrubber for the spelsafe family."
+keywords = ["redact", "secrets", "sanitize", "scrub", "telemetry"]
+categories = ["text-processing"]
+
+[dependencies]
+hmac = "0.12"
+percent-encoding = "2"
+regex = "1"
+serde_json = { version = "1.0.157", optional = true }
+sha2 = "0.10"
+spelsafe-env = { path = "../spelsafe-env", version = "0.1.0" }
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0" }
+url = { version = "2.5.9", optional = true }
+zeroize = "1"
+
+# The scan-time tests measure the processor time of the scanning thread.
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dev-dependencies]
+rustix = { version = "1", features = ["time"] }
+
+[features]
+# Features are opt-out, not opt-in. Both degrade cleanly when
+# disabled — the text scrubber works without either.
+default = ["json", "url"]
+# `walk_json_strings` / `redact_json_string_values` over serde_json values.
+json = ["dep:serde_json"]
+# URL query/userinfo/fragment scrubbing inside `redact_secrets`, plus the
+# public `redact_url`.
+url = ["dep:url"]
+
+[lints]
+workspace = true

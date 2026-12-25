@@ -1,0 +1,29 @@
+# cargo-mutants survivors in spelsafe-redact that are justified below, one per line, written as
+# `path: description` (line:column stripped) exactly as `missed.txt` prints them.
+# `just mutants-redact` fails on a survivor missing from this file AND on an entry here that
+# no longer survives. Blank lines and `#` comments are ignored.
+#
+# An entry written `timing: <path: description>` changes no output and only makes a scan
+# slower. It passes every test on an idle machine, but under the recipe's parallel jobs a
+# timing test (`attack_linear_time`) may catch it, so it may be found or not. Every other
+# entry must be found.
+#
+# Both entries are in the memo of failed quote searches (`Unclosed`), which only saves time.
+# A differential fuzzer ran each mutant against the real scanner on 6 million quote-heavy
+# inputs (quotes, escaped quotes, line breaks, keys, flags) and found no input on which the
+# output differs. The third memo mutant, `-` to `+` in the same line, differs on 48 of them and
+# is killed by `a_failed_quote_search_says_nothing_about_other_text`.
+#
+# `left = body.len() / mark`: a search records the text it read and failed on as the range
+# from where it stopped to its first mark, in bytes left. Divided, the upper end of that range
+# moves down, so what is recorded is part of what the search really read, or empty. The same
+# value is the position a search looks up; divided it is no longer where the search stands,
+# and could in principle hit another recorded range. No such input was found (see above), so
+# this entry rests on the fuzzer, not on a proof; re-run it after any change to `Quote::close`.
+# The smaller recorded range makes later searches read more, so the scan is slower: with six
+# mutant jobs at once, five `attack_linear_time` tests failed on it in two runs, while three
+# runs of every test on an idle machine pass.
+timing: crates/spelsafe-redact/src/value.rs: replace - with / in Quote::close
+# `&&` in `Unclosed::add`: drops the memo of the other quote kinds too when one is
+# recorded. A dropped memo is a cache miss, so the next search reads the text again.
+crates/spelsafe-redact/src/value.rs: replace || with && in Unclosed::add

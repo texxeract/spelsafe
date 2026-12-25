@@ -1,0 +1,14 @@
+target/
+**/*.rs.bk
+
+# spelsafe-py (PyO3) build + test artifacts
+.venv/
+**/__pycache__/
+**/.pytest_cache/
+*.whl
+
+# spelsafe-wasm (wasm-bindgen) build artifacts
+pkg/
+
+# cargo-mutants output
+mutants.out/

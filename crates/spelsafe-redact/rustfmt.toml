@@ -1,0 +1,2 @@
+# 79-column limit, enforced by `cargo fmt -p spelsafe-redact -- --check`.
+max_width = 79

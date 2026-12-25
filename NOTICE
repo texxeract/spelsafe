@@ -1,0 +1,7 @@
+spelsafe
+Copyright (c) 2024-present Texxeract
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+crates/spelsafe-redact contains code derived from third-party work. See
+crates/spelsafe-redact/NOTICE for its attribution.

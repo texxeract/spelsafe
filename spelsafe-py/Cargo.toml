@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-py"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+# Shipped through its own toolchain (maturin / wasm-pack) or used in-repo only, never via crates.io.
+publish = false
+description = "PyO3 bindings for spelsafe — Strings, Paths, Errors, Logging (S/P/E/L) in Python, sharing the same Rust source of truth as the core crate and the TS/JS bindings."
+readme = "README.md"
+keywords = ["pyo3", "paths", "logging", "error", "xdg"]
+categories = ["config", "development-tools", "api-bindings"]
+
+[lib]
+# The compiled module is imported as `import spelsafe` from Python. `cdylib` is the
+# extension-module artifact maturin packages into the wheel.
+name = "spelsafe"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Plain path dependency on the core crate — the SINGLE source of truth. No
+# workspace membership, so the wheel builds offline without the workspace's
+# dev-dependencies or lockfile bleeding into it.
+spelsafe = { path = "..", default-features = false, features = ["redact"] }
+pyo3 = { version = "0.29", features = ["extension-module"] }
+# Serialize/deserialize the core `WireError` to the identical JSON envelope Rust
+# emits — the cross-language error-parity artifact.
+serde_json = "1.0.157"
+
+[features]
+# `extension-module` tells PyO3 not to link libpython (symbols resolve from the
+# host interpreter at import time). Default-on so `cargo clippy`/`cargo build`
+# behave like the maturin wheel build; maturin also passes it via pyproject.toml.
+default = ["extension-module"]
+extension-module = ["pyo3/extension-module"]

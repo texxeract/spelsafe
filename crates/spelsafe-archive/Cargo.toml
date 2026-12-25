@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-archive"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Durable pre-write archive for the spelsafe family: retain what a file held BEFORE a generator, formatter, or codemod replaces it, content-addressed and restorable. Layered over spelsafe-write, so the replacement itself stays atomic."
+keywords = ["archive", "backup", "atomic", "filesystem", "provenance"]
+categories = ["filesystem"]
+
+[dependencies]
+blake3 = "1"
+# File flags, extended attributes and the caller's user ID, without unsafe code.
+rustix = { version = "1.1.6", features = ["fs", "process"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2"
+# Injected host environment for `Archive::for_app`. The same snapshot the
+# facade's paths module uses, so canonical locations agree across the family.
+spelsafe-env = { path = "../spelsafe-env", version = "0.1.0" }
+# Always required: `Error::Env` carries a `spelsafe_error::Error`. The optional
+# feature still gates the `From` bridge and spelsafe-write's family-error feature.
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0" }
+# The atomic-write primitive this crate is policy OVER. Archiving decides WHAT
+# to retain and WHEN; publishing the replacement is spelsafe-write's job, and this
+# crate never hand-rolls it.
+spelsafe-write = { path = "../spelsafe-write", version = "0.1.0" }
+
+[features]
+default = []
+spelsafe-error = ["spelsafe-write/spelsafe-error"]
+
+[dev-dependencies]
+tempfile = "3"
+
+# Deliberately not inheriting [workspace.lints]; see the comment in the root manifest.
+[lints]

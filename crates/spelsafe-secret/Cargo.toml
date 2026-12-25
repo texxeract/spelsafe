@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-secret"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Type-based secret hygiene for the spelsafe family: zeroize-on-drop, redacted, non-serializable secret wrappers; constant-time comparison; secure randomness (via spelsafe-random) and canonical OWASP Argon2id params. Wraps vetted crates — does not reinvent crypto. Portable (native / wasm / wasi)."
+keywords = ["secret", "zeroize", "redact", "constant-time", "security"]
+categories = ["cryptography"]
+
+[dependencies]
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0" }
+spelsafe-random = { path = "../spelsafe-random", version = "0.1.0" }
+spelsafe-secret-sys = { path = "../spelsafe-secret-sys", version = "0.1.0" }
+zeroize = { version = "1", features = ["derive"] }
+subtle = "2"
+argon2 = { version = "0.5", optional = true }
+
+[features]
+default = ["mlock"]
+# mlock/munlock: pins secret heap buffers in RAM so they cannot be swapped.
+# Enabled by default; degrades with a WARN to stderr on RLIMIT_MEMLOCK failure.
+# Unix-only: on other platforms (Windows) nothing is locked and construction
+# warns once to stderr instead (no VirtualLock implementation).
+# Disable only in environments where mlock is genuinely unavailable.
+mlock = ["spelsafe-secret-sys/mlock"]
+# The canonical Argon2id parameter builder (pulls the pure-Rust argon2 crate).
+argon2 = ["dep:argon2"]
+
+[dev-dependencies]
+# Compile-time proof that secret types are NOT Serialize/Deserialize/Hash.
+# Dev-only so the published crate never depends on serde.
+static_assertions = "1"
+serde = "1"
+
+# Deliberately not inheriting [workspace.lints]; see the comment in the root manifest.
+[lints]

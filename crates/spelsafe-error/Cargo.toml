@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-error"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Typed base error, Result alias, and an FFI/JNI/IPC-safe wire envelope with stable machine codes — the shared error vocabulary of the spelsafe crate family."
+keywords = ["error", "ffi", "thiserror", "serde"]
+categories = ["rust-patterns"]
+
+[dependencies]
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.157"
+
+# Deliberately not inheriting [workspace.lints]; see the comment in the root manifest.
+[lints]

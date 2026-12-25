@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-write"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Atomic, mode-correct, durable file writes for the spelsafe family: write-temp + fsync + rename, umask-immune permission modes named by intent, and fail-loud cross-device (EXDEV) handling. Never hand-roll std::fs::write for a config, secret, or binary again."
+keywords = ["atomic", "fsync", "durable", "filesystem", "umask"]
+categories = ["filesystem"]
+
+[dependencies]
+tempfile = "3"
+thiserror = "2"
+
+# Optional family-error bridge. With this feature, `spelsafe_write::Error` converts
+# into the family's unified `spelsafe_error::Error` (as an `External` error carrying
+# a stable per-step `WRITE_*` code) so downstream code working in
+# `spelsafe_error::Result` can `?`-propagate a write failure. Off by default — the
+# crate otherwise depends only on thiserror + tempfile and stands alone.
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0", optional = true }
+
+[features]
+default = []
+# Add `impl From<Error> for spelsafe_error::Error` (the whole-error bridge above).
+spelsafe-error = ["dep:spelsafe-error"]
+# Expose the fault-injection doubles (CountingSyncer, FailingFileSyncer,
+# FailingDirSyncer, CrossDeviceRenamer, FailingRenamer) for downstream crates
+# that want to reuse the harness in their own durability tests.
+testing = []
+
+[dev-dependencies]
+# Only used by the integration test crate (tests/public_api.rs) to set a
+# hostile process umask and prove mode-immunity. The library itself is
+# `#![forbid(unsafe_code)]`.
+libc = "0.2"
+
+# Deliberately not inheriting [workspace.lints]; see the comment in the root manifest.
+[lints]

@@ -1,0 +1,7 @@
+spelsafe-wasm
+Copyright (c) 2024-present Texxeract
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The core `spelsafe` crate it binds contains code derived from third-party work;
+see crates/spelsafe-redact/NOTICE in the spelsafe repository for its attribution.

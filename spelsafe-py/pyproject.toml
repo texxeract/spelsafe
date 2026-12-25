@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "spelsafe"
+version = "0.1.0"
+description = "Strings, Paths, Errors, Logging (S/P/E/L) — in Python, sharing one Rust source of truth with the TS/JS and Rust surfaces."
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+keywords = ["paths", "logging", "error", "xdg", "i18n"]
+authors = [{ name = "Texxeract" }]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Repository = "https://github.com/texxeract/spelsafe"
+
+[tool.maturin]
+# Pure-Rust extension module imported as `import spelsafe`. Built against the core
+# `spelsafe` crate via `path = ".."`; the workspace-exclude keeps the wheel offline.
+module-name = "spelsafe"
+features = ["pyo3/extension-module"]

@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: Apache-2.0
+[workspace]
+resolver = "3"
+# `spelsafe-parity` is the in-workspace cross-language oracle: it generates
+# `parity/fixtures.json` from the core crate and drift-guards it, so the Rust
+# side of the Rust≡Python≡TS matrix runs under the normal `cargo test` gate.
+members = ["crates/spelsafe-archive", "crates/spelsafe-env", "crates/spelsafe-error", "crates/spelsafe-exit", "crates/spelsafe-random", "crates/spelsafe-redact", "crates/spelsafe-secret", "crates/spelsafe-stream", "crates/spelsafe-write", "spelsafe-parity"]
+# The PyO3 wheel (`spelsafe-py`) and the wasm-bindgen package (`spelsafe-wasm`) are
+# standalone binding crates, INTENTIONALLY excluded from the workspace: each
+# builds offline via its own toolchain (maturin / wasm-pack) against a plain
+# `path = ".."` dependency on the core `spelsafe` crate, without pulling the
+# workspace's dev-dependencies or lockfile into the wheel/wasm build. This
+# keeps one source of truth for Strings/Paths/Errors/Logging across Rust,
+# Python, and TS/JS.
+exclude = ["spelsafe-py", "spelsafe-wasm"]
+
+# Workspace lint propagation. Only crates that opt in via
+# `[lints] workspace = true` (currently spelsafe-stream, spelsafe-redact, and spelsafe-env)
+# inherit these; every other existing member is unaffected.
+[workspace.lints.clippy]
+pedantic = "deny"
+nursery = "deny"
+unwrap_used = "deny"
+
+[package]
+name = "spelsafe"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Strings, Paths, Errors, Logging: centralized in one import, with optional parts that make each one safe (secret redaction, atomic writes, exit codes, broken pipes)."
+readme = "README.md"
+keywords = ["paths", "logging", "error", "xdg", "tracing"]
+categories = ["config", "development-tools", "filesystem"]
+
+[dependencies]
+spelsafe-error = { path = "crates/spelsafe-error", version = "0.1.0" }
+spelsafe-env = { path = "crates/spelsafe-env", version = "0.1.0" }
+# Family primitives, re-exported behind features (see [features]). Optional so
+# the base facade (Strings/Paths/Errors/Logging) stays lean by default and the
+# binding crates pull nothing extra.
+spelsafe-random = { path = "crates/spelsafe-random", version = "0.1.0", optional = true }
+spelsafe-secret = { path = "crates/spelsafe-secret", version = "0.1.0", optional = true }
+spelsafe-write = { path = "crates/spelsafe-write", version = "0.1.0", optional = true }
+spelsafe-archive = { path = "crates/spelsafe-archive", version = "0.1.0", optional = true }
+spelsafe-stream = { path = "crates/spelsafe-stream", version = "0.1.0", optional = true }
+spelsafe-exit = { path = "crates/spelsafe-exit", version = "0.1.0", optional = true }
+spelsafe-redact = { path = "crates/spelsafe-redact", version = "0.1.0", optional = true }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+
+[features]
+default = []
+# Re-export the family's primitive crates behind the facade. They are NEVER in
+# the prelude — importing them is deliberate and explicit. `write` additionally
+# enables spelsafe-write's `spelsafe-error` bridge, so `spelsafe::write::Error` converts
+# into `spelsafe::Error` (`?` works in a `spelsafe::Result` function).
+random = ["dep:spelsafe-random"]
+secret = ["dep:spelsafe-secret"]
+write = ["dep:spelsafe-write", "spelsafe-write/spelsafe-error"]
+# spelsafe-write's fault-injection doubles (CountingSyncer, FailingFileSyncer,
+# FailingDirSyncer, CrossDeviceRenamer, FailingRenamer), surfaced through the
+# facade. Without a passthrough, a consumer that writes through `spelsafe::write`
+# has to add a SECOND, direct dependency on spelsafe-write just to reach the
+# harness in its dev-dependencies — reaching around the facade the `write`
+# feature exists to provide, and pinning the inner crate independently of it.
+write-testing = ["write", "spelsafe-write/testing"]
+# Durable pre-write archiving, layered over `write`. Separate from `write`
+# because spelsafe-write publishes SECRETS: folding retention into the writer would
+# keep a second copy of every credential written through it, and feature
+# unification means one crate enabling it would enable it graph-wide. Retention
+# stays a per-call-site decision.
+archive = ["write", "dep:spelsafe-archive", "spelsafe-archive/spelsafe-error"]
+# The canonical OWASP Argon2id parameter builder (implies `secret`).
+argon2 = ["secret", "spelsafe-secret/argon2"]
+# EPIPE-safe buffered stdout/stream writes. Enables spelsafe-stream's bridge, so a
+# `spelsafe::stream::StreamError` converts into `spelsafe::Error`.
+stream = ["dep:spelsafe-stream", "spelsafe-stream/spelsafe-error"]
+# Exit status as a returned value. Enables spelsafe-exit's bridge, so a
+# `spelsafe::Error` maps to its conventional exit code through `Exit::from`.
+exit = ["dep:spelsafe-exit", "spelsafe-exit/spelsafe-error"]
+# The secret scrubber (text, URLs, JSON string values, user paths) and
+# its hit report.
+redact = ["dep:spelsafe-redact"]
+# The five base concerns plus every primitive re-export; `argon2` stays separate.
+full = ["random", "secret", "write", "archive", "stream", "exit", "redact"]
+
+[dev-dependencies]
+serde_json = "1.0.157"
+
+# Deliberately not inheriting [workspace.lints]; see the comment in the root manifest.
+[lints]

@@ -1,0 +1,18 @@
+spelsafe-redact
+===========
+
+src/lib.rs is derived from xai-grok-secrets/src/sanitizer.rs,
+Copyright 2023-2026 SpaceXAI, licensed under the Apache License,
+Version 2.0 (see the LICENSE file).
+
+The file was modified by Texxeract. Changes include: deriving every
+secret pattern and the fast-path RegexSet from a single pattern table,
+gating the JSON and URL support behind the default-on `json` and `url`
+features, returning the input borrowed when nothing was redacted, and an
+expanded positive/negative test suite for every pattern. After a hostile
+review it also gained URL-first row ordering, key-context and
+auth-scheme rows, capability-URL and query-value scrubbing, a key-aware
+JSON scrub, and an injectable user-path environment.
+
+The original portions remain under Apache-2.0, as does the rest of this
+repository. Texxeract does not claim authorship of the original work.

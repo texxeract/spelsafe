@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-secret-sys"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Unsafe mlock/munlock page-locking primitives for spelsafe-secret (isolated here so spelsafe-secret can forbid unsafe)."
+keywords = ["mlock", "memory", "secret"]
+categories = ["os", "memory-management"]
+
+[dependencies]
+libc = { version = "0.2", optional = true }
+
+[features]
+default = []
+# Real mlock(2)/munlock(2) on Unix. Controlled by spelsafe-secret's own `mlock`
+# feature — never activate directly; let spelsafe-secret propagate it.
+mlock = ["dep:libc"]
+
+[lints]
+workspace = true

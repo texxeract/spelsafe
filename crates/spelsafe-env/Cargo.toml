@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-env"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Injected host environment snapshot for the spelsafe family: the sole process-environment read, XDG directory resolution, and hermetic child spawn."
+keywords = ["xdg", "environment", "paths"]
+categories = ["config", "os"]
+
+[dependencies]
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

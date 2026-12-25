@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-stream"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "EPIPE-safe, panic-free buffered stream writes for the spelsafe family: byte-accurate broken-pipe handling, a mandatory fallible teardown, and an fd-1 sanity check before any raw stdio write."
+keywords = ["epipe", "stdio", "broken-pipe", "io", "buffered"]
+categories = ["filesystem"]
+
+[dependencies]
+thiserror = "2"
+tracing = "0.1"
+# "fs" is required for the fd-1 sanity check (fstat + FileType).
+# "pipe" is required only to build real OS pipes in this crate's own EPIPE
+# tests (tests/epipe_tests.rs) without a subprocess. Both are additive to the
+# spec's baseline "stdio" feature and pull no new crate versions: rustix is
+# already resolved in the workspace lockfile.
+rustix = { version = "0.38", features = ["stdio", "fs", "pipe", "event"] }
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+default = []
+# Add `impl From<StreamError> for spelsafe_error::Error` (the family error bridge).
+spelsafe-error = ["dep:spelsafe-error"]
+# Expose `spelsafe_stream::testing::BrokenPipeAfter`, a deterministic
+# fault-injection `Write` double, for downstream crates' own broken-pipe
+# tests.
+testing = []
+
+[lints]
+workspace = true

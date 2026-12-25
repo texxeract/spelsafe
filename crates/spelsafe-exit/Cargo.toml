@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-exit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "Exit status as a returned value, not a called action: teardown-preserving process termination for the spelsafe family, with named conventional codes and one shared error-to-code mapping."
+keywords = ["exit", "exit-code", "sysexits", "termination", "cli"]
+categories = ["command-line-interface"]
+
+[dependencies]
+# Diagnostics only. A failing exit logs through the same `tracing` pipeline the
+# rest of the family uses, so the reason survives in structured output rather
+# than an eprintln the caller has to notice.
+tracing = "0.1"
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0", optional = true }
+
+[features]
+default = []
+# `impl From<&spelsafe_error::Error> for Exit` — one shared error-to-code mapping,
+# built on the stable `Error::code()` that already exists rather than a second,
+# parallel classification that could disagree with it.
+spelsafe-error = ["dep:spelsafe-error"]
+
+[lints]
+workspace = true

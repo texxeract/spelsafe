@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "spelsafe-random"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+license = "Apache-2.0"
+repository = "https://github.com/texxeract/spelsafe"
+description = "The single blessed CSPRNG entry point for the spelsafe family — a thin, portable (native / wasm / wasi) wrapper over getrandom with a sealed, test-only injection seam. Never a userspace DRBG; a deterministic source can never become the production default."
+keywords = ["random", "csprng", "getrandom", "secure"]
+categories = ["cryptography"]
+
+[dependencies]
+spelsafe-error = { path = "../spelsafe-error", version = "0.1.0" }
+getrandom = "0.4"
+
+# On browser wasm the OS CSPRNG is `crypto.getRandomValues`, reached via the
+# `wasm_js` feature (getrandom 0.3+ renamed it from `js`; since 0.3.4 the feature
+# alone selects the backend, no `--cfg getrandom_backend` is needed). The cfg is
+# the one getrandom itself uses to demand a backend, so every target that would
+# otherwise hit its "not supported by default" compile_error gets one. This
+# target-scoped edge keeps wasm-bindgen/js-sys OUT of the native and
+# python-extension builds entirely.
+[target.'cfg(all(target_family = "wasm", any(target_os = "unknown", target_os = "none")))'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[features]
+# Exposes the deterministic test source + `fill_with` for downstream crates that
+# want to drive their own suites. MUST only ever appear under [dev-dependencies]
+# — never a normal dependency — or a deterministic RNG becomes reachable in
+# release code. Cargo cannot enforce that; it is the consumer's rule to keep.
+testing = []
+
+# Deliberately not inheriting [workspace.lints]; see the comment in the root manifest.
+[lints]

@@ -1,0 +1,190 @@
+{
+  "codes": {
+    "CONFIG": "CONFIG",
+    "INVALID_INPUT": "INVALID_INPUT",
+    "IO": "IO",
+    "NETWORK": "NETWORK",
+    "NOT_FOUND": "NOT_FOUND",
+    "PERMISSION": "PERMISSION",
+    "SERIALIZATION": "SERIALIZATION"
+  },
+  "render": [
+    {
+      "template": "Alarm set for {time}",
+      "args": {
+        "time": "7:00 AM"
+      },
+      "expected": "Alarm set for 7:00 AM",
+      "note": "substitutes a named placeholder"
+    },
+    {
+      "template": "Hi {name}",
+      "args": {},
+      "expected": "Hi {name}",
+      "note": "missing arg stays loud, never dropped"
+    },
+    {
+      "template": "v{ ver }",
+      "args": {
+        "ver": "1"
+      },
+      "expected": "v1",
+      "note": "whitespace in the placeholder is tolerated"
+    },
+    {
+      "template": "{{x}} {y}",
+      "args": {
+        "y": "z"
+      },
+      "expected": "{x} z",
+      "note": "{{ and }} are literal braces"
+    },
+    {
+      "template": "a{b",
+      "args": {},
+      "expected": "a{b",
+      "note": "an unbalanced brace is preserved"
+    },
+    {
+      "template": "café {drink}",
+      "args": {
+        "drink": "☕"
+      },
+      "expected": "café ☕",
+      "note": "non-ASCII template + arg render byte-exactly"
+    },
+    {
+      "template": "{greet}, {who}",
+      "args": {
+        "greet": "こんにちは",
+        "who": "世界"
+      },
+      "expected": "こんにちは, 世界",
+      "note": "multi-byte multi-arg render"
+    }
+  ],
+  "wire_errors": [
+    {
+      "code": "NOT_FOUND",
+      "message": "not found: wallet",
+      "recoverable": false,
+      "json": "{\"code\":\"NOT_FOUND\",\"message\":\"not found: wallet\",\"recoverable\":false}"
+    },
+    {
+      "code": "INVALID_INPUT",
+      "message": "invalid input: bad phone",
+      "recoverable": false,
+      "json": "{\"code\":\"INVALID_INPUT\",\"message\":\"invalid input: bad phone\",\"recoverable\":false}"
+    },
+    {
+      "code": "NETWORK",
+      "message": "network error: dns",
+      "recoverable": true,
+      "json": "{\"code\":\"NETWORK\",\"message\":\"network error: dns\",\"recoverable\":true}"
+    },
+    {
+      "code": "PERMISSION",
+      "message": "permission denied: vault",
+      "recoverable": false,
+      "json": "{\"code\":\"PERMISSION\",\"message\":\"permission denied: vault\",\"recoverable\":false}"
+    },
+    {
+      "code": "RATE_LIMIT",
+      "message": "slow down",
+      "recoverable": true,
+      "json": "{\"code\":\"RATE_LIMIT\",\"message\":\"slow down\",\"recoverable\":true}"
+    }
+  ],
+  "catalog": {
+    "entries": {
+      "bye": "Goodbye",
+      "greeting": "Hello, {who}!"
+    },
+    "cases": [
+      {
+        "key": "greeting",
+        "args": {
+          "who": "world"
+        },
+        "expected": "Hello, world!"
+      },
+      {
+        "key": "bye",
+        "args": {},
+        "expected": "Goodbye"
+      },
+      {
+        "key": "missing",
+        "args": {},
+        "expected": "[missing:missing]"
+      }
+    ]
+  },
+  "redact": [
+    {
+      "input": "nothing secret here",
+      "expected": "nothing secret here",
+      "note": "clean text is unchanged"
+    },
+    {
+      "input": "https://h.example/cb?code=c0de&page=2&token=t0ken",
+      "expected": "https://h.example/cb?code=redacted&page=2&token=redacted",
+      "note": "every secret pair of a query goes, the others stay"
+    },
+    {
+      "input": "https://h.example/#/route?code=c0de",
+      "expected": "https://h.example/#/route?code=redacted",
+      "note": "the query of a hash route is a query"
+    },
+    {
+      "input": "https://h.example/r?next=https%3A%2F%2Fi.example%2F%3Ftoken%3Dt0ken",
+      "expected": "https://h.example/r?next=redacted",
+      "note": "a URL inside a query value is followed"
+    },
+    {
+      "input": "https://o'brien:hunter2@h.example/",
+      "expected": "https://h.example/",
+      "note": "userinfo may hold an apostrophe"
+    },
+    {
+      "input": "SECRET_KEY=hunter2",
+      "expected": "SECRET_KEY=[REDACTED_SECRET]",
+      "note": "a secret word need not end the key"
+    },
+    {
+      "input": "password='it''s a secret' user=bob",
+      "expected": "password='[REDACTED_SECRET]' user=bob",
+      "note": "a quoted value runs to its own closing quote"
+    },
+    {
+      "input": "{\"password\":12345678,\"port\":8080}",
+      "expected": "{\"password\":\"[REDACTED_SECRET]\",\"port\":8080}",
+      "note": "a number under a secret key is a secret"
+    },
+    {
+      "input": "{\"body\":\"{\\\"password\\\":\\\"hunter2\\\"}\"}",
+      "expected": "{\"body\":\"{\\\"password\\\":\\\"[REDACTED_SECRET]\\\"}\"}",
+      "note": "JSON inside a JSON string is still JSON"
+    },
+    {
+      "input": "Cookie: sid=hunter2; theme=dark",
+      "expected": "Cookie: [REDACTED_SECRET]",
+      "note": "a cookie header goes whole"
+    },
+    {
+      "input": "['mysql', '--password', 'hunter2', '-h', 'db']",
+      "expected": "['mysql', '--password', '[REDACTED_SECRET]', '-h', 'db']",
+      "note": "an argument list printed as a list"
+    },
+    {
+      "input": "mysql --password -x9",
+      "expected": "mysql --password [REDACTED_SECRET]",
+      "note": "a value may start with a dash"
+    },
+    {
+      "input": "pass­word🔒 café",
+      "expected": "pass­word🔒 café",
+      "note": "non-ASCII text is byte-exact"
+    }
+  ]
+}
